@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非遗智汇 HeritageAI - 共创平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    
+    <style>
+        .tab-content { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#fafaf9] text-stone-800 font-sans min-h-screen">
+
+    <nav class="bg-white border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-red-800 tracking-wider">🏮 非遗智汇</span>
+                    <span class="ml-2 text-sm text-stone-500 border-l border-stone-300 pl-2">HeritageAI</span>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <button onclick="switchTab('home')" id="nav-home" class="nav-btn text-red-800 border-b-2 border-red-800 font-medium py-5">首页探索</button>
+                    <button onclick="switchTab('detail')" id="nav-detail" class="nav-btn text-stone-500 hover:text-red-800 font-medium py-5">非遗详情</button>
+                    <button onclick="switchTab('ai')" id="nav-ai" class="nav-btn text-stone-500 hover:text-red-800 font-medium py-5">AI重构中心</button>
+                    <button onclick="switchTab('curation')" id="nav-curation" class="nav-btn text-stone-500 hover:text-red-800 font-medium py-5">个人策展板</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div id="tab-home" class="tab-content active">
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-bold text-stone-800 mb-4">探索·重构·共创</h1>
+                <p class="text-stone-500">连接过去与未来的数字文化工作台</p>
+                <div class="mt-6 max-w-xl mx-auto flex shadow-sm rounded-full overflow-hidden border border-stone-300">
+                    <input type="text" placeholder="搜索非遗项目、地区或技艺，如'泉州簪花'..." class="flex-1 py-3 px-6 outline-none bg-white">
+                    <button class="bg-red-800 text-white px-8 py-3 hover:bg-red-900 transition">探索</button>
+                </div>
+            </div>
+
+            <div class="w-full bg-white rounded-2xl mb-12 relative overflow-hidden border border-stone-200 shadow-sm p-4">
+                <h2 class="text-xl font-bold text-stone-800 absolute top-6 left-8 z-10 flex items-center gap-2">
+                    <span>🗺️</span> 中国非遗数字地图
+                </h2>
+                <p class="text-sm text-stone-500 absolute top-14 left-8 z-10">鼠标悬浮查看各地代表性非遗，点击省份进入专题。</p>
+                
+                <div id="china-map" class="w-full h-[480px]"></div>
+                
+                <div id="map-loading" class="absolute inset-0 flex items-center justify-center bg-white/80 z-20">
+                    <span class="text-stone-500 animate-pulse">正在加载地图数据...</span>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-bold border-l-4 border-red-800 pl-3 mb-6">本周精选策展与项目</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition border border-stone-100 cursor-pointer" onclick="switchTab('detail')">
+                    <div class="h-40 bg-stone-200 flex items-center justify-center text-4xl">🪡</div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2"><h4 class="text-lg font-bold">苏绣</h4><span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">传统技艺</span></div>
+                        <p class="text-sm text-stone-500 line-clamp-2">四大名绣之一，江南水乡的指尖艺术，以针作画，双面生辉。</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition border border-stone-100">
+                    <div class="h-40 bg-stone-200 flex items-center justify-center text-4xl">🌸</div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2"><h4 class="text-lg font-bold">泉州簪花围</h4><span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">民俗</span></div>
+                        <p class="text-sm text-stone-500 line-clamp-2">头戴簪花围，今生皆富贵。流传于泉州蟳埔村的独特女性服饰习俗。</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition border border-stone-100">
+                    <div class="h-40 bg-stone-200 flex items-center justify-center text-4xl">🎭</div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2"><h4 class="text-lg font-bold">皮影戏</h4><span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">传统戏剧</span></div>
+                        <p class="text-sm text-stone-500 line-clamp-2">一口叙说千古事，双手对舞百万兵。光影中的古老东方电影。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-detail" class="tab-content">
+            <div class="mb-8 flex justify-between items-end">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <h1 class="text-4xl font-bold text-stone-800">苏绣</h1>
+                        <span class="bg-stone-800 text-white text-xs px-2 py-1 rounded">国家级非遗</span>
+                    </div>
+                    <p class="text-stone-500 text-lg">四大名绣之一，江南水乡的指尖艺术</p>
+                </div>
+                <button onclick="switchTab('ai')" class="bg-red-800 text-white px-6 py-2 rounded-lg hover:bg-red-900 transition shadow-sm">
+                    ✨ 去 AI 重构中心改编此内容
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <div class="lg:col-span-2 space-y-8">
+                    <section class="bg-white p-6 rounded-2xl border border-stone-200">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><span class="text-red-800">📖</span> 基础与深度解析</h3>
+                        <p class="text-stone-600 leading-relaxed mb-4">苏绣，江苏省苏州市传统美术，国家级非物质文化遗产之一。苏绣发源于苏州吴县一带，具有图案秀丽、构思巧妙、绣工细致、针法活泼、色彩清雅的独特风格，地方特色浓郁。</p>
+                        <p class="text-stone-600 leading-relaxed"><strong>为什么重要：</strong>苏绣不仅是江南农耕文化与闺阁文化的缩影，其首创的“双面绣”技法更是中国刺绣艺术的巅峰体现。</p>
+                    </section>
+                    
+                    <section class="bg-white p-6 rounded-2xl border border-stone-200">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><span class="text-indigo-600">🕸️</span> 文化联想 (知识图谱)</h3>
+                        <p class="text-sm text-stone-500 mb-4">除了苏绣，您可能还想探索：</p>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-sm border border-indigo-100 cursor-pointer hover:bg-indigo-100">👉 蜀绣 (同源技艺)</span>
+                            <span class="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-sm border border-indigo-100 cursor-pointer hover:bg-indigo-100">👉 昆曲 (戏服制作应用)</span>
+                            <span class="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-sm border border-indigo-100 cursor-pointer hover:bg-indigo-100">👉 江南丝竹 (地域文化)</span>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="bg-stone-100 p-6 rounded-2xl border border-stone-200">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><span class="text-amber-600">⏳</span> 活态流变时间轴</h3>
+                    <div class="relative border-l border-stone-300 ml-3 space-y-8">
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-stone-400 rounded-full -left-[6.5px] top-1.5 ring-4 ring-stone-100"></div>
+                            <h4 class="font-bold text-stone-800">三国时期</h4>
+                            <p class="text-sm text-stone-500 mt-1">最早关于苏绣的记载（赵夫人绣《三国方碑图》）。</p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-stone-400 rounded-full -left-[6.5px] top-1.5 ring-4 ring-stone-100"></div>
+                            <h4 class="font-bold text-stone-800">明代</h4>
+                            <p class="text-sm text-stone-500 mt-1">形成鲜明流派，“家家有刺绣，户户有织机”。</p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-red-600 rounded-full -left-[6.5px] top-1.5 ring-4 ring-red-100"></div>
+                            <h4 class="font-bold text-red-800">清代 (全盛期)</h4>
+                            <p class="text-sm text-stone-700 mt-1 font-medium">独创“双面绣”技法，成为贡品。</p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-stone-800 rounded-full -left-[6.5px] top-1.5 ring-4 ring-stone-100"></div>
+                            <h4 class="font-bold text-stone-800">2006年</h4>
+                            <p class="text-sm text-stone-500 mt-1">列入第一批国家级非遗名录。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-ai" class="tab-content">
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-stone-800 mb-2">AI 内容重构中心</h1>
+                <p class="text-stone-500">将严谨的非遗资料转化为适配不同场景的生动内容。</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[600px]">
+                <div class="col-span-4 bg-white p-6 rounded-2xl border border-stone-200 flex flex-col">
+                    <h3 class="font-bold mb-4 pb-2 border-b border-stone-100">设定重构目标</h3>
+                    
+                    <label class="block text-sm font-medium text-stone-700 mb-1">目标应用场景</label>
+                    <select class="w-full border border-stone-300 rounded-lg p-2 mb-4 bg-stone-50 outline-none focus:border-red-800">
+                        <option>短视频分镜脚本 (抖音/视频号)</option>
+                        <option>小学趣味科普 (带互动问答)</option>
+                        <option>展馆语音导览词</option>
+                        <option>校园社团活动方案</option>
+                    </select>
+
+                    <label class="block text-sm font-medium text-stone-700 mb-1">语气与风格微调</label>
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="text-xs text-stone-500">严谨专业</span>
+                        <input type="range" min="1" max="100" value="70" class="flex-1 accent-red-800">
+                        <span class="text-xs text-stone-500">生动通俗</span>
+                    </div>
+
+                    <h3 class="font-bold mb-3 mt-2">人机协同编辑 (知识锁定)</h3>
+                    <p class="text-xs text-stone-500 mb-3">勾选以强制AI在重构时保留核心信息，防止幻觉。</p>
+                    <div class="space-y-2 mb-auto">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" checked class="w-4 h-4 text-red-800 rounded focus:ring-red-800 accent-red-800">
+                            <span class="text-sm">📍 发源地为苏州镇湖</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" checked class="w-4 h-4 text-red-800 rounded focus:ring-red-800 accent-red-800">
+                            <span class="text-sm">🪡 突出“双面绣”工艺特点</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-red-800 rounded focus:ring-red-800 accent-red-800">
+                            <span class="text-sm">🗓️ 保留完整历史时间线</span>
+                        </label>
+                    </div>
+
+                    <button onclick="generateAI()" class="w-full bg-stone-800 text-white font-bold py-3 rounded-xl mt-6 hover:bg-black transition flex items-center justify-center gap-2">
+                        <span>✨ 开始 AI 生成</span>
+                    </button>
+                </div>
+
+                <div class="col-span-8 bg-stone-50 p-6 rounded-2xl border border-stone-200 relative overflow-y-auto no-scrollbar">
+                    <div id="ai-placeholder" class="h-full flex flex-col items-center justify-center text-stone-400">
+                        <span class="text-4xl mb-3">🤖</span>
+                        <p>调整左侧参数并点击生成，在此处查看内容</p>
+                    </div>
+
+                    <div id="ai-loading" class="hidden h-full flex flex-col items-center justify-center text-red-800">
+                        <svg class="animate-spin h-8 w-8 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <p class="text-sm font-medium">正在校对非遗知识库... 生成短视频脚本...</p>
+                    </div>
+
+                    <div id="ai-result" class="hidden space-y-6">
+                        <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                            <h3 class="text-lg font-bold mb-4 border-b border-stone-100 pb-2">🎥 短视频脚本：被施了魔法的江南绣花针</h3>
+                            <div class="space-y-4 text-sm text-stone-700">
+                                <p><strong>[00:00 - 00:05] 画面：</strong> 特写镜头。一根细如发丝的绣花针穿过绸缎，背景音是江南淅沥的小雨。<br>
+                                <strong>配音：</strong> “如果说江南是一幅水墨画，那苏州镇湖的绣娘，就是画这幅画的魔法师。”</p>
+                                <p><strong>[00:06 - 00:15] 画面：</strong> 镜头拉远，展示绣娘劈丝的过程，一根丝线被分成极细的十六分之一。<br>
+                                <strong>配音：</strong> “这不是普通的刺绣，这是苏绣。为了追求极致的细腻，一根蚕丝要被劈成十几份，肉眼几乎看不见。”</p>
+                                <p><strong>[00:16 - 00:25] 画面：</strong> 翻转镜头！展示一幅双面绣（正面是小猫，背面是小狗），画面加上惊叹特效。<br>
+                                <strong>配音：</strong> “最绝的是这个——双面绣！一块底料，正反两面，图案不同，针脚却完全藏匿。古人的赛博朋克，早在清代就玩明白了！”</p>
+                            </div>
+                            <div class="mt-4 flex gap-2">
+                                <button class="px-3 py-1.5 bg-stone-100 text-stone-600 rounded text-xs hover:bg-stone-200">📋 复制文案</button>
+                                <button class="px-3 py-1.5 bg-stone-100 text-stone-600 rounded text-xs hover:bg-stone-200">🎵 生成配套语音</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-green-50 border border-green-200 p-5 rounded-xl">
+                            <div class="flex items-center gap-2 text-green-800 font-bold mb-3">
+                                <span>🛡️</span> 内容可信说明卡 (溯源保障)
+                            </div>
+                            <ul class="text-xs text-green-700 space-y-2">
+                                <li><strong>🔒 保留的核心信息：</strong> 苏州镇湖 (发源地)、双面绣 (核心技艺)、清代 (历史节点)。</li>
+                                <li><strong>📚 参考资料来源：</strong> [1]《中国非物质文化遗产大辞典》 [2] 苏州市非遗保护中心资料库。</li>
+                                <li><strong>✍️ 风格调整说明：</strong> 已将专业词汇“劈丝”、“隐针”转化为生动的视觉描述，适用短视频传播。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-curation" class="tab-content">
+            <div class="mb-6 flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-stone-800 mb-2">我的线上展览 📌</h1>
+                    <p class="text-stone-500">将零散的非遗元素，编织成你的专属文化展。</p>
+                </div>
+                <button onclick="generateH5()" class="bg-red-800 text-white px-6 py-3 rounded-lg hover:bg-red-900 transition font-bold shadow-md">
+                    🚀 一键生成分享 H5
+                </button>
+            </div>
+
+            <div class="bg-white border-2 border-dashed border-stone-300 rounded-2xl p-8 min-h-[500px]">
+                <div class="max-w-2xl mx-auto text-center mb-10">
+                    <input type="text" value="非遗里的光影与线条" class="text-3xl font-bold text-center w-full outline-none border-b-2 border-transparent focus:border-stone-300 bg-transparent pb-2 transition" placeholder="输入你的策展主题...">
+                    <textarea class="w-full mt-4 text-center text-stone-500 outline-none resize-none bg-transparent" rows="2" placeholder="写一段策展导言，介绍你为什么把这些项目放在一起..."></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="relative group bg-stone-50 p-4 rounded-xl border border-stone-200 shadow-sm">
+                        <div class="absolute -top-3 -right-3 w-6 h-6 bg-red-800 text-white rounded-full flex items-center justify-center text-xs cursor-pointer shadow">✕</div>
+                        <div class="h-32 bg-stone-200 rounded-lg mb-3 flex items-center justify-center text-3xl">🪡</div>
+                        <h4 class="font-bold mb-1">苏绣</h4>
+                        <textarea class="w-full text-xs text-stone-500 bg-transparent outline-none resize-none" rows="2" placeholder="添加你的讲解词...">以针线勾勒江南。</textarea>
+                    </div>
+                    <div class="relative group bg-stone-50 p-4 rounded-xl border border-stone-200 shadow-sm">
+                        <div class="absolute -top-3 -right-3 w-6 h-6 bg-red-800 text-white rounded-full flex items-center justify-center text-xs cursor-pointer shadow">✕</div>
+                        <div class="h-32 bg-stone-200 rounded-lg mb-3 flex items-center justify-center text-3xl">🎭</div>
+                        <h4 class="font-bold mb-1">皮影戏</h4>
+                        <textarea class="w-full text-xs text-stone-500 bg-transparent outline-none resize-none" rows="2" placeholder="添加你的讲解词...">幕布上的光影魔术。</textarea>
+                    </div>
+                    <div class="relative group border-2 border-dashed border-stone-300 rounded-xl flex flex-col items-center justify-center text-stone-400 hover:text-stone-600 hover:border-stone-400 transition cursor-pointer min-h-[220px]">
+                        <span class="text-3xl mb-2">+</span>
+                        <span class="text-sm">从素材库拖入更多非遗项目</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- 导航栏切换逻辑 ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('text-red-800', 'border-b-2', 'border-red-800');
+                el.classList.add('text-stone-500');
+            });
+            document.getElementById('tab-' + tabId).classList.add('active');
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.remove('text-stone-500');
+            activeBtn.classList.add('text-red-800', 'border-b-2', 'border-red-800');
+        }
+
+        // --- ECharts 中国地图初始化逻辑 ---
+        async function initChinaMap() {
+            const chartDom = document.getElementById('china-map');
+            const myChart = echarts.init(chartDom);
+            const loading = document.getElementById('map-loading');
+
+            try {
+                // ✅ 已替换为支持本地测试的稳定数据源
+                const response = await fetch('https://fastly.jsdelivr.net/gh/apache/echarts-website@asf-site/examples/data/asset/geo/china.json');
+                const geoJson = await response.json();
+                
+                echarts.registerMap('china', geoJson);
+
+                // 模拟各省份的非遗数据
+                const heritageData = [
+                    { name: '江苏', value: 1, heritage: '苏绣、昆曲、宜兴紫砂陶制作技艺' },
+                    { name: '福建', value: 1, heritage: '泉州簪花围、南音、妈祖祭典' },
+                    { name: '陕西', value: 1, heritage: '华县皮影戏、安塞腰鼓、秦腔' },
+                    { name: '四川', value: 1, heritage: '蜀绣、川剧变脸、自贡井盐深钻汲制技艺' },
+                    { name: '贵州', value: 1, heritage: '苗绣、侗族大歌、茅台酒酿制技艺' },
+                    { name: '北京', value: 1, heritage: '景泰蓝制作技艺、京剧、全聚德烤鸭技艺' },
+                    { name: '西藏', value: 1, heritage: '藏香制作技艺、唐卡、格萨尔史诗传统' }
+                ];
+
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        borderColor: '#e7e5e4',
+                        borderWidth: 1,
+                        padding: 12,
+                        textStyle: { color: '#27272a' },
+                        formatter: function(params) {
+                            if (params.data && params.data.heritage) {
+                                return `<div style="font-family: sans-serif;">
+                                            <div style="font-size: 16px; font-weight: bold; color: #991b1b; border-bottom: 1px solid #e7e5e4; padding-bottom: 6px; margin-bottom: 6px;">📍 ${params.name}</div>
+                                            <div style="font-size: 13px; color: #57534e; line-height: 1.5;">
+                                                <span style="color: #991b1b; font-weight:bold;">代表非遗：</span><br/>${params.data.heritage}
+                                            </div>
+                                        </div>`;
+                            } else {
+                                return `<div style="font-family: sans-serif;">
+                                            <div style="font-size: 14px; font-weight: bold; color: #57534e;">📍 ${params.name}</div>
+                                            <div style="font-size: 12px; color: #a8a29e; margin-top: 4px;">该地区数据正在收录中...</div>
+                                        </div>`;
+                            }
+                        }
+                    },
+                    series: [{
+                        name: '中国非遗地图',
+                        type: 'map',
+                        map: 'china',
+                        roam: false,
+                        zoom: 1.2,
+                        data: heritageData,
+                        itemStyle: {
+                            normal: { areaColor: '#f5f5f4', borderColor: '#d6d3d1', borderWidth: 1 },
+                            emphasis: { areaColor: '#fee2e2', borderColor: '#991b1b', borderWidth: 1.5, shadowColor: 'rgba(153, 27, 27, 0.3)', shadowBlur: 10 }
+                        },
+                        label: {
+                            normal: { show: false },
+                            emphasis: { show: true, color: '#991b1b', fontWeight: 'bold' }
+                        }
+                    }]
+                };
+
+                myChart.setOption(option);
+                loading.style.display = 'none';
+
+                // 点击事件：如果点击江苏，跳转到详情页
+                myChart.on('click', function (params) {
+                    if (params.name === '江苏') {
+                        switchTab('detail');
+                    } else {
+                        alert(`你点击了【${params.name}】。\n\n在真实系统中，这里会跳转到【${params.name}非遗专题页】。`);
+                    }
+                });
+
+                window.addEventListener('resize', () => myChart.resize());
+
+            } catch (error) {
+                loading.innerHTML = '<span class="text-red-500">地图数据加载失败，请检查网络连接。</span>';
+                console.error("Map loading error:", error);
+            }
+        }
+
+        // --- 模拟 AI 生成过程 ---
+        function generateAI() {
+            const placeholder = document.getElementById('ai-placeholder');
+            const loading = document.getElementById('ai-loading');
+            const result = document.getElementById('ai-result');
+
+            placeholder.classList.add('hidden');
+            result.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            // 模拟 1.5 秒延迟
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                result.classList.remove('hidden');
+            }, 1500);
+        }
+
+        // --- 模拟生成 H5 ---
+        function generateH5() {
+            alert("✨ 策展链接已成功生成！\n\n你可以将此链接分享至微信群或朋友圈。");
+        }
+
+        // 页面加载完成后初始化地图
+        document.addEventListener('DOMContentLoaded', initChinaMap);
+    </script>
+</body>
+</html>

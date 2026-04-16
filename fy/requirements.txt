@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+aiomysql
+cryptography
+pydantic
+pandas
+pymysql
+python-dotenv
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt==4.3.0

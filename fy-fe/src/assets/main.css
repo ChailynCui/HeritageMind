@@ -1,0 +1,6 @@
+/* 移除旧的 @tailwind base; @tailwind components; @tailwind utilities; */
+
+@import "tailwindcss";
+
+/* v4 只需要这一行就包含了 base, components, 和 utilities */
+/* 如果你想单独引用预设样式（Preflight），可以使用：@import "tailwindcss/preflight"; */

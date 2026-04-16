@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AntV L7 黑色动态地图模板</title>
+  <style>
+    body { margin: 0; padding: 0; background: #000; }
+    #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+    .info-label { color: #fff; background: rgba(0,0,0,0.7); padding: 5px 10px; border: 1px solid #5B8FF9; border-radius: 4px; pointer-events: none; }
+  </style>
+  <script src="https://unpkg.com/@antv/l7"></script>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script>
+    const { Scene, PointLayer, GaodeMap } = L7;
+
+    // 1. 使用高德地图作为底图引擎
+    const scene = new Scene({
+      id: 'map',
+      map: new GaodeMap({
+        style: 'dark', // 强制黑色主题
+        center: [105, 35],
+        pitch: 40,
+        zoom: 4
+      })
+    });
+
+    scene.on('loaded', () => {
+      // 2. 加载一个包含中国城市分布的示例数据
+      fetch('https://gw.alipayobjects.com/os/basement_prod/d3564b06-670f-46ea-8edb-84e5f761217b.json')
+        .then(res => res.json())
+        .then(data => {
+          // 3. 创建动态呼吸点图层
+          const pointLayer = new PointLayer()
+            .source(data)
+            .shape('circle')
+            .size('mag', [2, 20]) // 根据数据中的 mag 字段调整大小
+            .color('#5B8FF9')
+            .active(true)
+            .style({
+              opacity: 0.6,
+              strokeWidth: 1,
+              stroke: '#fff'
+            });
+
+          // 4. 点击交互：平滑放大
+          pointLayer.on('click', e => {
+            const { lng, lat } = e.lngLat;
+            scene.setCenter([lng, lat], {
+              zoom: 10,
+              duration: 1500
+            });
+          });
+
+          scene.addLayer(pointLayer);
+        });
+    });
+  </script>
+</body>
+</html>
